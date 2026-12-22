@@ -67,8 +67,29 @@ export function createApp(db) {
   });
   app.get('/', (_req, res) => res.redirect('/html/index.html'));
   app.get('/openapi.json', (_req, res) => res.json(spec));
+  app.get(['/api-docs', '/api-docs/'], (_req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Video API Documentation</title>
+        <link rel="stylesheet" href="/api-docs/assets/swagger-ui.css">
+      </head>
+      <body>
+        <div id="swagger-ui"></div>
+
+        <script src="/api-docs/assets/swagger-ui-bundle.js"></script>
+        <script>
+          SwaggerUIBundle({
+            url: "/openapi.json",
+            dom_id: "#swagger-ui"
+          });
+        </script>
+      </body>
+    </html>
+  `);
+});
   app.use('/api-docs/assets', express.static(swagger.getAbsoluteFSPath(), { index: false }));
-  app.use('/api-docs', express.static(root + 'docs'));
   app.use(express.static(root, { index: false }));
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
